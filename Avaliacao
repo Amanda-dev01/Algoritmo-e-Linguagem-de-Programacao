@@ -1,0 +1,96 @@
+3import matplotlib.pyplot as plt  # Biblioteca para criar gráficos
+import pandas as pd  # Biblioteca para manipulação e exportação de dados
+
+# Classe que representa um funcionário
+class Funcionario:
+    def __init__(self, nome, cargo, departamento, anos_servico):
+        self.nome = nome  # Nome do funcionário
+        self.cargo = cargo  # Cargo do funcionário
+        self.departamento = departamento  # Departamento onde trabalha
+        self.anos_servico = anos_servico  # Tempo de serviço em anos
+
+    # Método para calcular os dias de férias com base nos anos de serviço
+    def calcular_ferias(self):
+        return min(self.anos_servico * 5, 30)  # 5 dias por ano, máximo de 30 dias
+
+# Classe para gerenciar os funcionários e suas férias
+class GerenciadorFerias:
+    def __init__(self):
+        self.funcionarios = []  # Lista para armazenar os funcionários
+
+    # Método para adicionar um funcionário à lista
+    def adicionar_funcionario(self):
+        nome = input("Informe o Nome do funcionário: ")
+        cargo = input("Informe o Cargo: ")
+        departamento = input("Informe o Departamento: ")
+        anos_servico = int(input("Informe o Tempo de serviço (em anos): "))
+
+        funcionario = Funcionario(nome, cargo, departamento, anos_servico)
+        self.funcionarios.append(funcionario)  # Adiciona o funcionário à lista
+        print("Funcionário registrado com sucesso!\n")
+
+    # Método para calcular e exibir as férias de todos os funcionários
+    def calcular_e_exibir_ferias(self):
+        if not self.funcionarios:
+            print("Nenhum funcionário cadastrado! Cadastre um funcionário primeiro!\n")
+            return
+
+        nomes = []  # Lista para armazenar os nomes dos funcionários
+        ferias = []  # Lista para armazenar os dias de férias
+
+        print("Cálculo de Férias:")
+        for func in self.funcionarios:
+            dias_ferias = func.calcular_ferias()
+            print(f"{func.nome}, {func.cargo} ({func.departamento}), tem direito a {dias_ferias} dias de férias.")
+            nomes.append(func.nome)
+            ferias.append(dias_ferias)
+        print("\n")
+
+        # Criar gráfico de barras com os dados
+        plt.figure(figsize=(10, 5))  # Define o tamanho do gráfico
+        plt.bar(nomes, ferias, color='skyblue')  # Cria o gráfico de barras
+        plt.xlabel("Funcionários")  # Rótulo do eixo X
+        plt.ylabel("Dias de Férias")  # Rótulo do eixo Y
+        plt.title("Férias dos Funcionários")  # Título do gráfico
+        plt.xticks(rotation=45)  # Rotaciona os nomes para melhor visualização
+        plt.show()  # Exibe o gráfico
+
+    # Método para exportar os dados dos funcionários para um arquivo CSV
+    def exportar_para_csv(self, arquivo="funcionarios.csv"):
+        if not self.funcionarios:
+            print("Nenhum funcionário para exportar!\n")
+            return
+
+        # Criação da lista de dicionários com os dados dos funcionários
+        dados = [{"Nome": f.nome, "Cargo": f.cargo, "Departamento": f.departamento, "Anos de Serviço": f.anos_servico, "Dias de Férias": f.calcular_ferias()} for f in self.funcionarios]
+        df = pd.DataFrame(dados)  # Converte a lista em um DataFrame do Pandas
+        df.to_csv(arquivo, index=False)  # Salva os dados no arquivo CSV
+        print(f"Dados exportados para {arquivo} com sucesso!\n")
+
+# Função para exibir o menu interativo
+def menu():
+    gerenciador = GerenciadorFerias()
+
+    while True:
+        print("Bem-vindo ao Sistema de Cálculo de Férias!")
+        print("1. Cadastro de Funcionário")
+        print("2. Calcular Férias")
+        print("3. Exportar para CSV")
+        print("4. Sair")
+        opcao = input("Escolha uma opção (1-4): ")
+        print("")
+
+        if opcao == "1":
+            gerenciador.adicionar_funcionario()
+        elif opcao == "2":
+            gerenciador.calcular_e_exibir_ferias()
+        elif opcao == "3":
+            gerenciador.exportar_para_csv()
+        elif opcao == "4":
+            print("Obrigado por usar o Sistema de Cálculo de Férias. Até mais!")
+            break
+        else:
+            print("Opção inválida! Tente novamente.\n")
+
+# Executa o menu principal
+menu()
